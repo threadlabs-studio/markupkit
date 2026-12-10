@@ -106,7 +106,10 @@ describe("standalone package contract", () => {
   it("creates a starter application whose page, endpoint, and form work after a build", async () => {
     const creator = join(root, "create");
     expect(JSON.parse(readFileSync(join(creator, "package.json"), "utf8")).version).toBe(JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version);
-    const creatorTarball = join(workspace, execFileSync("npm", ["pack", "--pack-destination", workspace], { cwd: creator, encoding: "utf8", shell: useCommandShell }).trim().split("\n").at(-1)!);
+    const [packed] = JSON.parse(execFileSync("npm", ["pack", "--json", "--pack-destination", workspace], { cwd: creator, encoding: "utf8", shell: useCommandShell }));
+    expect(packed.files).toContainEqual(expect.objectContaining({ path: "LICENSE" }));
+    expect(readFileSync(join(creator, "LICENSE"), "utf8")).toBe(repositoryLicense);
+    const creatorTarball = join(workspace, packed.filename);
     const created = execFileSync("npm", ["exec", "--yes", "--package", creatorTarball, "--", "create-markupkit", "My-App"], { cwd: workspace, encoding: "utf8", shell: useCommandShell });
     expect(created).toContain("npm run dev");
     const app = join(workspace, "My-App");
